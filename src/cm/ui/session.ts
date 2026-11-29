@@ -77,7 +77,8 @@ export type CmAction =
 	  }
 	| { type: "enter"; hero: HeroId }
 	| { type: "undo" }
-	| { type: "reset" };
+	| { type: "reset" }
+	| { type: "swap" };
 
 /** The engine's view of the session, once the setup gives one. */
 export const draftState = (session: CmSession): DraftState | null =>
@@ -136,11 +137,21 @@ export function reduce(session: CmSession, action: CmAction): CmSession {
 		case "undo":
 			if (session.steps.length === 0) return session;
 			return { ...session, steps: session.steps.slice(0, -1) };
-		// The setup and rosters outlive a draft: the next one is often the
-		// same two teams.
-		case "reset":
-			if (session.steps.length === 0) return session;
-			return { ...session, steps: [] };
+		// The captain's team and the setup outlive a draft; the enemy is the
+		// next game's, so what was entered for them goes with the steps.
+		case "reset": {
+			const theirs = emptySession().theirs;
+			if (
+				session.steps.length === 0 &&
+				JSON.stringify(session.theirs) === JSON.stringify(theirs)
+			)
+				return session;
+			return { ...session, steps: [], theirs };
+		}
+		// Rosters entered on the wrong side change places; the steps keep
+		// whose turn each was.
+		case "swap":
+			return { ...session, ours: session.theirs, theirs: session.ours };
 		case "nickname": {
 			const name = action.name.trim();
 			if (name === "" || name.length > NICKNAME_MAX) return session;

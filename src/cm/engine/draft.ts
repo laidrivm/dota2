@@ -15,7 +15,7 @@ import type {
 import { type PickOrder, stepAt, type Team as TeamName } from "./order.ts";
 import {
 	comfort,
-	metaAt,
+	metaFor,
 	type Player,
 	rankWeight,
 	type Slot,
@@ -60,7 +60,7 @@ export function assignTeam(
 		const player = holder(position);
 		return (
 			rankWeight(player, roster) *
-			(metaAt(hero, position) + comfort(player, hero.id))
+			(metaFor(hero, position, roster) + comfort(player, hero.id))
 		);
 	};
 

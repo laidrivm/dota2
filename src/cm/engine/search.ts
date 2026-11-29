@@ -17,7 +17,7 @@ import {
 	type Suggestions,
 	suggest,
 } from "./suggest.ts";
-import { cmPhase, comfort, metaAt, rankWeight } from "./value.ts";
+import { cmPhase, comfort, metaFor, rankWeight } from "./value.ts";
 
 export const ROOT_WIDTH = 8;
 export const WIDTH = 5;
@@ -99,7 +99,7 @@ export function completed(
 					state[at.team].find((p) => p.position === position) ?? null;
 				const worth =
 					rankWeight(player, team.players) *
-						(metaAt(hero, position) + comfort(player, hero.id)) +
+						(metaFor(hero, position, team.players) + comfort(player, hero.id)) +
 					sideDelta(hero, team.side) +
 					phaseDelta(hero, cmPhase(count[at.team]));
 				if (best === null || worth > best.worth)

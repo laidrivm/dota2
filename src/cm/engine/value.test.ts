@@ -16,9 +16,12 @@ import {
 import {
 	cmPhase,
 	evaluate,
+	OFF_ROLE_META,
 	ownParts,
+	type Player,
 	rankWeight,
 	SIGNATURE_BONUS,
+	SPECIALIST_HEROES,
 	teamValue,
 } from "./value.ts";
 
@@ -223,4 +226,25 @@ test("a hero's own parts are its slot and its synergy with each teammate, never 
 		synergy: 0,
 		matchups: 0,
 	});
+});
+
+test("a specialist hero keeps its meta only for a team that lists a player on it", () => {
+	const meepo = hero(82, { "2": 20 });
+	const metaFor = (players: Player[]) =>
+		teamValue(
+			bundle([meepo]),
+			team({ players, slots: [{ hero: 82, position: 2, player: null }] }),
+			[],
+		).parts.meta;
+	const listing = (signatures: number[]): Player => ({
+		rank: null,
+		signatures,
+	});
+	// A team nobody looked up may still pick it.
+	expect(metaFor([nobody, nobody])).toBe(20);
+	// A team whose pools are known and leave it out cannot.
+	expect(metaFor([listing([1]), nobody])).toBe(OFF_ROLE_META);
+	// One player listing it is enough, whichever slot they hold.
+	expect(metaFor([listing([1]), listing([82])])).toBe(20);
+	expect(SPECIALIST_HEROES.has(1)).toBe(false);
 });
