@@ -104,6 +104,37 @@ export function metaAt(hero: HeroEntry, position: Role): number {
 		: OFF_ROLE_META;
 }
 
+/**
+ * Heroes nobody plays without having practised them: Morphling, Tinker,
+ * Broodmother, Chen, Invoker, Lone Druid, Meepo, Io, Visage, Earth Spirit and
+ * Arc Warden. Their meta is earned by the specialists who play them, so it
+ * says nothing about a team without one.
+ */
+export const SPECIALIST_HEROES: ReadonlySet<HeroId> = new Set([
+	10, 34, 61, 66, 74, 80, 82, 91, 92, 107, 113,
+]);
+
+/**
+ * `metaAt` for a team of `players`: a specialist hero costs as if off-role
+ * when the team lists signatures and none of them is that hero. A team that
+ * lists none is unknown, and keeps the meta — an enemy nobody looked up can
+ * still pick Meepo.
+ */
+export function metaFor(
+	hero: HeroEntry,
+	position: Role,
+	players: readonly Player[],
+): number {
+	const known = players.some((p) => p.signatures.length > 0);
+	if (
+		known &&
+		SPECIALIST_HEROES.has(hero.id) &&
+		!players.some((p) => p.signatures.includes(hero.id))
+	)
+		return OFF_ROLE_META;
+	return metaAt(hero, position);
+}
+
 /** `team`'s value against `enemy`'s slots, in parts and in total. */
 export function teamValue(
 	bundle: SnapshotBundle,
@@ -170,7 +201,7 @@ function slotParts(
 ): Omit<ValueParts, "synergy"> {
 	const weight = rankWeight(player, team.players);
 	return {
-		meta: weight * metaAt(entry, position),
+		meta: weight * metaFor(entry, position, team.players),
 		comfort: weight * comfort(player, entry.id),
 		side: sideDelta(entry, team.side),
 		phase: phaseDelta(entry, cmPhase(order)),

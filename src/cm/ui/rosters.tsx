@@ -40,33 +40,47 @@ export function Rosters({
 		choosing === null ? undefined : session[choosing.team][choosing.index];
 
 	return (
-		<div class={s.rosters}>
-			{(["ours", "theirs"] as const).map((team) => (
-				<Roster
-					key={team}
-					team={team}
-					session={session}
-					byId={byId}
-					apply={apply}
-					onAddSignature={(index) => setChoosing({ team, index })}
-				/>
-			))}
-			{choosing !== null && chooser !== undefined && (
-				<Picker
-					bundle={bundle}
-					label={`signature of ${chooser.nickname}`}
-					usedOf={(hero) =>
-						chooser.signatures.includes(hero) ? "added" : null
-					}
-					onPick={(hero) => {
-						apply({ type: "addSignature", ...choosing, hero });
-						setChoosing(null);
-						focusAfterPick(`cm-${choosing.team}-${choosing.index}`);
-					}}
-					onClose={() => setChoosing(null)}
-				/>
-			)}
-		</div>
+		<>
+			<button
+				type="button"
+				class={s.button}
+				data-pick="cm-swap"
+				onClick={() => {
+					// The rosters remount with the swap, this button with them.
+					apply({ type: "swap" });
+					focusAfterPick("cm-swap");
+				}}
+			>
+				Swap teams
+			</button>
+			<div class={s.rosters}>
+				{(["ours", "theirs"] as const).map((team) => (
+					<Roster
+						key={team}
+						team={team}
+						session={session}
+						byId={byId}
+						apply={apply}
+						onAddSignature={(index) => setChoosing({ team, index })}
+					/>
+				))}
+				{choosing !== null && chooser !== undefined && (
+					<Picker
+						bundle={bundle}
+						label={`signature of ${chooser.nickname}`}
+						usedOf={(hero) =>
+							chooser.signatures.includes(hero) ? "added" : null
+						}
+						onPick={(hero) => {
+							apply({ type: "addSignature", ...choosing, hero });
+							setChoosing(null);
+							focusAfterPick(`cm-${choosing.team}-${choosing.index}`);
+						}}
+						onClose={() => setChoosing(null)}
+					/>
+				)}
+			</div>
+		</>
 	);
 }
 

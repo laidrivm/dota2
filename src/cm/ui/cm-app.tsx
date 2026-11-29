@@ -18,7 +18,7 @@ import { type MetaPositions, NO_META, readMeta } from "./meta-api.ts";
 import { MetaPanel } from "./meta-panel.tsx";
 import { Report } from "./report.tsx";
 import { Rosters } from "./rosters.tsx";
-import { reduce } from "./session.ts";
+import { type CmAction, reduce } from "./session.ts";
 import { Setup } from "./setup.tsx";
 import { SignIn } from "./sign-in.tsx";
 import { Suggestions } from "./suggestions.tsx";
@@ -32,7 +32,18 @@ import { Suggestions } from "./suggestions.tsx";
 function Draft() {
 	const [snapshot, setSnapshot] = useState<SnapshotBundle | null | undefined>();
 	const [meta, setMeta] = useState<MetaPositions>(NO_META);
-	const [session, apply] = useReducer(reduce, undefined, restoreSession);
+	const [session, dispatch] = useReducer(reduce, undefined, restoreSession);
+	// What the import fields hold belongs to the players they were typed for:
+	// a reset or a swap that moves those players starts the fields empty.
+	const [rosterRound, setRosterRound] = useState(0);
+	const apply = (action: CmAction) => {
+		const next = reduce(session, action);
+		if (next.ours !== session.ours || next.theirs !== session.theirs) {
+			if (action.type === "reset" || action.type === "swap")
+				setRosterRound((round) => round + 1);
+		}
+		dispatch(action);
+	};
 
 	// Only the latest read lands: the first one finishing after an upload's
 	// reread would put the older meta back. One that fails keeps what is shown —
@@ -84,7 +95,12 @@ function Draft() {
 					{session.steps.length === ORDER.length && (
 						<Report session={session} bundle={bundle} />
 					)}
-					<Rosters bundle={bundle} session={session} apply={apply} />
+					<Rosters
+						key={rosterRound}
+						bundle={bundle}
+						session={session}
+						apply={apply}
+					/>
 				</>
 			)}
 		</>

@@ -54,7 +54,12 @@ export function DraftBoard({
 	// asks first — the browser's own dialog, which keyboard and screen readers
 	// already handle. Its button disables itself; focus moves to entry.
 	const reset = () => {
-		if (!confirm("Reset the draft? The setup and rosters stay.")) return;
+		if (
+			!confirm(
+				"Reset the draft? The steps and the enemy team are cleared; your team, side and pick order stay.",
+			)
+		)
+			return;
 		if (reduce(session, { type: "reset" }) !== session)
 			focusAfterPick("cm-step");
 		apply({ type: "reset" });
@@ -105,7 +110,7 @@ export function DraftBoard({
 				<button
 					type="button"
 					class={s.button}
-					disabled={session.steps.length === 0}
+					disabled={reduce(session, { type: "reset" }) === session}
 					onClick={reset}
 				>
 					Reset draft

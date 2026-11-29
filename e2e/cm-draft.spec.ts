@@ -178,13 +178,16 @@ test("ten steps entered by keyboard alone come back after a reload, at step 11",
 });
 
 // spec: cm-draft/resetting-the-draft
-test("resetting clears the steps and keeps the setup and rosters", async ({
+test("resetting clears the steps and the enemy, and keeps the setup and our team", async ({
 	page,
 }) => {
 	await signedInAt(page, "Second pick");
 	const nickname = page.getByLabel("Nickname").first();
 	await nickname.fill("Kept");
 	await nickname.blur();
+	const enemy = page.getByLabel("Nickname").nth(5);
+	await enemy.fill("Gone");
+	await enemy.blur();
 	await enter(page, 3);
 
 	// Declining the browser's confirmation keeps every step.
@@ -199,7 +202,21 @@ test("resetting clears the steps and keeps the setup and rosters", async ({
 	await expect(page.getByRole("radio", { name: "Second pick" })).toBeChecked();
 	await expect(page.getByRole("radio", { name: "Radiant" })).toBeChecked();
 	await expect(nickname).toHaveValue("Kept");
+	await expect(page.getByLabel("Nickname").nth(5)).toHaveValue("Enemy 1");
 	await expect(
 		draft(page).getByRole("button", { name: /^Enter / }),
 	).toBeFocused();
+});
+
+test("swapping trades the rosters and keeps focus on the swap", async ({
+	page,
+}) => {
+	await signedInAt(page, "First pick");
+	const nickname = page.getByLabel("Nickname").first();
+	await nickname.fill("Ours");
+	await nickname.blur();
+	await page.getByRole("button", { name: "Swap teams" }).click();
+	await expect(page.getByLabel("Nickname").first()).toHaveValue("Enemy 1");
+	await expect(page.getByLabel("Nickname").nth(5)).toHaveValue("Ours");
+	await expect(page.getByRole("button", { name: "Swap teams" })).toBeFocused();
 });
